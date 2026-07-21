@@ -378,8 +378,9 @@ brittle --name="network timeout" test/basic.js
 
 `--name` can be passed multiple times to run the tests matching any of the given names. If no\
 test matches, the run ends successfully with `0/0` tests reported, so scripted filters that\
-match nothing yet are fine. It cannot be combined with `--jobs` set above `1`. It does not\
-override `skip`/`todo` annotations: a matched `skip` test stays skipped.
+match nothing yet are fine. It can be combined with `--jobs`: the filter is applied within\
+each concurrent test file. It does not override `skip`/`todo` annotations: a matched `skip`\
+test stays skipped.
 
 It does not override `solo`'d tests either: when any test is `solo`'d, only the `solo`'d\
 tests among the matches run. This is the way to narrow a name filter down to the test\
