@@ -19,7 +19,10 @@ const cmd = command(
   flag('--version|-v', 'Print the current version'),
   flag('--solo, -s', 'Engage solo mode'),
   flag('--pick, -p <number>', 'Isolate the nth (0-indexed) top-level test').multiple(),
-  flag('--name, -n <name>', 'Run only top-level tests whose name contains <name>').multiple(),
+  flag(
+    '--name, -n <name>',
+    'Run only top-level tests whose name matches the <name> regex'
+  ).multiple(),
   flag('--bail, -b', 'Bail out on first assert failure'),
   flag('--coverage, -c', 'Turn on coverage'),
   flag('--cov-dir <dir>', 'Configure coverage output directory (default: ./coverage)'),
@@ -65,6 +68,15 @@ if (solo && pick !== undefined) {
 if (jobs && Number(jobs) > 1 && pick !== undefined) {
   console.error('Error: --jobs and --pick cannot be used together')
   process.exit(1)
+}
+
+for (const n of name || []) {
+  try {
+    new RegExp(n)
+  } catch {
+    console.error(`Error: --name "${n}" is not a valid regular expression`)
+    process.exit(1)
+  }
 }
 
 process.title = 'brittle'

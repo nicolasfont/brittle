@@ -55,6 +55,7 @@ class Runner {
     this.count = 0
     this.picked = null
     this.names = null
+    this.namePatterns = null
     this.named = new Set()
     this.namedHooks = new Set()
     this.namedSoloHooks = new Set()
@@ -75,7 +76,10 @@ class Runner {
 
       // Applied before the thread's test file registers any tests, so name
       // filtering (which runs at registration time) sees the filter.
-      if (data.names !== null) this.names = data.names
+      if (data.names !== null) {
+        this.names = data.names
+        this.namePatterns = data.names.map((n) => new RegExp(n))
+      }
 
       this.pendingConfig = {}
 
@@ -177,7 +181,11 @@ class Runner {
     if (autoExit !== undefined) this.autoExit = autoExit
     if (jobs !== undefined) this.jobs = jobs
     if (index !== undefined) this.index = index
-    if (name !== undefined) this.names = Array.isArray(name) ? name : [name]
+
+    if (name !== undefined) {
+      this.names = Array.isArray(name) ? name : [name]
+      this.namePatterns = this.names.map((n) => new RegExp(n))
+    }
   }
 
   resume() {
@@ -273,7 +281,7 @@ class Runner {
     if (this.index < 0 || this.index >= this.count) {
       const registered =
         this.names !== null
-          ? `${this.count} top-level test(s) matched --name "${this.names.join('", "')}"`
+          ? `${this.count} top-level test(s) matched --name ${this.namePatterns.join(', ')}`
           : `registered ${this.count} top-level test(s)`
       throw new Error(
         `--pick ${this.index} is out of range (${registered}, valid range 0-${Math.max(this.count - 1, 0)})`
@@ -852,7 +860,7 @@ class Test {
   }
 
   _matchesName() {
-    return !!this.name && this._runner.names.some((n) => this.name.includes(n))
+    return !!this.name && this._runner.namePatterns.some((p) => p.test(this.name))
   }
 
   async _run(fn, opts) {

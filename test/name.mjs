@@ -193,7 +193,10 @@ await spawner(
   `,
   {
     exitCode: 'error',
-    stderr: { includes: '--pick 2 is out of range (2 top-level test(s) matched --name "network", valid range 0-1)' }
+    stderr: {
+      includes:
+        '--pick 2 is out of range (2 top-level test(s) matched --name /network/, valid range 0-1)'
+    }
   }
 )
 
@@ -269,6 +272,47 @@ await spawner(
   1..1
   # tests = 1/1 pass
   # asserts = 1/1 pass
+  # time = 3.695355ms
+
+  # ok
+  `,
+  { exitCode: 0, stderr: '' }
+)
+
+await spawner(
+  function ({ test, configure }) {
+    configure({ name: '^network (alpha|beta)$' })
+
+    test('network alpha', function (t) {
+      t.pass()
+    })
+
+    test('network gamma', function (t) {
+      t.fail('should not run, not matched by the alternation')
+    })
+
+    test('slow network beta', function (t) {
+      t.fail('should not run, not matched by the anchor')
+    })
+
+    test('network beta', function (t) {
+      t.pass()
+    })
+  },
+  `
+  TAP version 13
+
+  # network alpha
+      ok 1 - passed
+  ok 1 - network alpha # time = 0.613949ms
+
+  # network beta
+      ok 1 - passed
+  ok 2 - network beta # time = 0.613949ms
+
+  1..2
+  # tests = 2/2 pass
+  # asserts = 2/2 pass
   # time = 3.695355ms
 
   # ok

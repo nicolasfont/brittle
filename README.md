@@ -370,13 +370,16 @@ single test makes solo mode and concurrent test files redundant. `--pick` can on
 once; passing it more than once is also an error.
 
 Tests can also be isolated by name with the `--name`/`-n` flag. It runs only the top-level\
-tests whose name contains the given string (case-sensitive substring match, no regex):
+tests whose name matches the given pattern:
 
 ```sh
 brittle --name="network timeout" test/basic.js
 ```
 
-`--name` can be passed multiple times to run the tests matching any of the given names. If no\
+The pattern is a regular expression (case-sensitive, unanchored), so plain text matches as a\
+substring and anchors or alternations narrow it further, e.g. `--name="^network (alpha|beta)$"`.
+
+`--name` can be passed multiple times to run the tests matching any of the given patterns. If no\
 test matches, the run ends successfully with `0/0` tests reported, so scripted filters that\
 match nothing yet are fine. It can be combined with `--jobs`: the filter is applied within\
 each concurrent test file. It does not override `skip`/`todo` annotations: a matched `skip`\
@@ -850,7 +853,7 @@ Flags:
   --version, -v             Print the current version
   --solo, -s                Engage solo mode
   --pick, -p <n>            Isolate the nth (0-indexed) top-level test
-  --name, -n <name>         Run only top-level tests whose name contains <name>
+  --name, -n <name>         Run only top-level tests whose name matches the <name> regex
   --bail, -b                Bail out on first assert failure
   --coverage, -c            Turn on coverage
   --cov-dir <dir>           Configure coverage output directory (default: ./coverage)
